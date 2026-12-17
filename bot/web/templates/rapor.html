@@ -1,0 +1,84 @@
+{% extends "taban.html" %}
+{% macro mail_satiri(m, a) -%}
+  <li class="mail">
+    <div class="mail-ust">
+      <span class="gonderen">{{ m.gonderen }}</span>
+      <a class="ac" href="{{ m.gmail_link }}" target="_blank" rel="noopener noreferrer">Gmail'de aç ↗</a>
+    </div>
+    <div class="konu">{{ m.konu }}</div>
+    <div class="ozet">{{ a.ozet }}</div>
+    {% if a.yapilacak %}<div class="yapilacak">👉 {{ a.yapilacak }}</div>{% endif %}
+  </li>
+{%- endmacro %}
+{% block icerik %}
+{% if not rapor %}
+  <section class="bos">
+    <h1>Henüz rapor yok</h1>
+    <p>İlk rapor bir sonraki rapor saatinde hazırlanacak. İstersen şimdi de üretebilirsin.</p>
+    <form method="post" action="{{ url_for('simdi') }}"><button>Şimdi rapor üret</button></form>
+  </section>
+{% else %}
+  <header class="rapor-ust">
+    <h1>{{ rapor.baslik }}</h1>
+    <p class="soluk">{{ rapor.baslangic|zaman }} – {{ rapor.bitis|zaman }} arası · {{ rapor.kalemler|length }} mail</p>
+    <form method="post" action="{{ url_for('simdi') }}"><button class="ikincil">Şimdi rapor üret</button></form>
+  </header>
+
+  {% set kampanyalar = rapor.kampanyalar(0) %}
+  <section class="kampanyalar">
+    <h2>💰 Kârlı kampanyalar</h2>
+    {% if kampanyalar %}
+      <div class="kartlar">
+      {% for m, a in kampanyalar %}
+        <article class="kart {% if a.karlilik_puani >= min_puan %}vurgulu{% else %}soluk-kart{% endif %}">
+          <div class="puan">{{ a.karlilik_puani }}<small>/10</small></div>
+          <div class="gonderen">{{ m.gonderen }}</div>
+          <h3>{{ m.konu }}</h3>
+          <p>{{ a.ozet }}</p>
+          {% if a.karlilik_nedeni %}<p class="neden">{{ a.karlilik_nedeni }}</p>{% endif %}
+          <div class="kart-alt">
+            {% if a.son_tarih %}<span class="son">⏰ Son gün: {{ a.son_tarih|gun }}</span>{% endif %}
+            <a href="{{ m.gmail_link }}" target="_blank" rel="noopener noreferrer">Gmail'de aç ↗</a>
+          </div>
+        </article>
+      {% endfor %}
+      </div>
+    {% else %}
+      <p class="soluk">Bu raporda kampanya yok.</p>
+    {% endif %}
+  </section>
+
+  {% for s in seviyeler %}
+    {% set liste = rapor.seviyede(s) %}
+    <section class="seviye seviye-{{ s }}" id="seviye-{{ s }}">
+      <h2>{{ simge[s] }} {{ seviye_adlari[s] }} <span class="sayi">{{ liste|length }}</span></h2>
+      {% if liste %}
+        {% if s != 'reklam' %}
+          <ul class="mailler">{% for m, a in liste[:3] %}{{ mail_satiri(m, a) }}{% endfor %}</ul>
+        {% endif %}
+        {% if s == 'reklam' or liste|length > 3 %}
+        <details>
+          <summary>Tümünü göster ({{ liste|length }})</summary>
+          <ul class="mailler">{% for m, a in liste %}{{ mail_satiri(m, a) }}{% endfor %}</ul>
+        </details>
+        {% endif %}
+      {% else %}
+        <p class="soluk">Yok.</p>
+      {% endif %}
+    </section>
+  {% endfor %}
+
+  {% if rapor.basarisiz %}
+    <section class="seviye uyari">
+      <h2>⚠️ Analiz edilemeyen mailler <span class="sayi">{{ rapor.basarisiz|length }}</span></h2>
+      <ul class="mailler">
+        {% for m in rapor.basarisiz %}
+          <li class="mail"><div class="mail-ust"><span class="gonderen">{{ m.gonderen }}</span>
+            <a class="ac" href="{{ m.gmail_link }}" target="_blank" rel="noopener noreferrer">Gmail'de aç ↗</a></div>
+            <div class="konu">{{ m.konu }}</div></li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+{% endif %}
+{% endblock %}

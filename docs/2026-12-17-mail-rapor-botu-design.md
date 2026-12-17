@@ -148,7 +148,7 @@ Bakımı geliştirici (kullanıcı) yapacak. Bu yüzden:
 
 ### Yerel arayüz
 
-- `http://127.0.0.1:8765` (port config'de).
+- `http://127.0.0.1:8790` (port config'de).
 - Ana sayfa: en son rapor. Üstte "Kârlı kampanyalar" kartları (puana göre sıralı;
   başlık, gönderen, neden kârlı, son tarih, Gmail'de aç bağlantısı). Altında her seviye
   için sayı + kısa özet; "Tümünü göster" ile o seviyedeki mailler listelenir.
@@ -204,7 +204,7 @@ betiği çalıştırma, ilgi listesini düzenleme, kaldırma.
   (config'de).
 - Tek süreç (zamanlayıcı + arayüz birlikte), Görev Zamanlayıcı ile oturum açılışında başlar.
 - Sırlar `.env`'de.
-- Port 8765.
+- Port 8790.
 - Spam klasörü kapsam dışı; "yeni" = gelme zamanı (okunmuşluk değil).
 - Toplu mailler kısaltılmış gönderilir; limit dolunca 30 dk'da bir yeniden deneme.
 - Güncelleme git deposu + `guncelle.ps1` ile (deponun nerede duracağı — ör. özel bir

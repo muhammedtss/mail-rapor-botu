@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block baslik %}Mail Raporu{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='stil.css') }}">
+</head>
+<body>
+<aside class="yan">
+  <div class="logo">📬 Mail Raporu</div>
+  <nav class="ust-menu">
+    <a href="{{ url_for('ana') }}">Son rapor</a>
+    <a href="{{ url_for('durum') }}">Durum</a>
+  </nav>
+  <h3>Geçmiş raporlar</h3>
+  <ul class="gecmis">
+    {% for rid, rbaslik, rzaman in raporlar %}
+      <li><a href="{{ url_for('rapor', rapor_id=rid) }}"><span>{{ rbaslik }}</span><small>{{ rzaman|zaman }}</small></a></li>
+    {% else %}
+      <li class="soluk">Henüz yok</li>
+    {% endfor %}
+  </ul>
+</aside>
+<main>
+  {% block icerik %}{% endblock %}
+</main>
+</body>
+</html>

@@ -20,7 +20,7 @@ class Ayarlar:
     govde_limit: int = 4000
     toplu_limit: int = 500
     telegram_min_puan: int = 6
-    port: int = 8765
+    port: int = 8790
     limit_tekrar_dk: int = 30
     ag_tekrar_dk: int = 5
     ilk_calisma_saat: int = 24

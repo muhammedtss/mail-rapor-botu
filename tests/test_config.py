@@ -21,7 +21,7 @@ def kur(tmp_path, env=ENV):
 def test_yukle_varsayilanlar(tmp_path):
     ayarlar, sirlar, _ = yukle(kur(tmp_path))
     assert ayarlar.rapor_saatleri == ["08:00", "23:00"]
-    assert ayarlar.port == 8765
+    assert ayarlar.port == 8790
     assert ayarlar.telegram_min_puan == 6
     assert sirlar.gmail_adres == "a@gmail.com"
 

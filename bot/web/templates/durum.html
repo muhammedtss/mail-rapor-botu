@@ -1,0 +1,39 @@
+{% extends "taban.html" %}
+{% block baslik %}Durum · Mail Raporu{% endblock %}
+{% block icerik %}
+<h1>Durum</h1>
+{% if calisiyor %}<p class="bilgi-kutu">Rapor arka planda hazırlanıyor. Birkaç dakika sonra "Son rapor" sayfasına bak.</p>{% endif %}
+<section class="seviye">
+  <dl class="durum">
+    <dt>Son rapor</dt><dd>{% if son %}{{ son.baslik }} · {{ son.olusturma|zaman }}{% else %}Henüz yok{% endif %}</dd>
+    <dt>Sıradaki rapor</dt><dd>{{ sonraki|zaman }}</dd>
+  </dl>
+  <form method="post" action="{{ url_for('simdi') }}" class="satir"><button>Şimdi rapor üret</button></form>
+</section>
+
+<section class="seviye">
+  <h2>Bağlantı testleri</h2>
+  {% if testler %}
+    <ul class="testler">
+      {% for ad, (tamam, mesaj) in testler.items() %}
+        <li class="{{ 'tamam' if tamam else 'hata' }}">{{ '✔' if tamam else '✘' }} <b>{{ ad|capitalize }}</b>: {{ mesaj }}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="soluk">Gmail, Claude ve Telegram bağlantısını denemek için düğmeye bas (Telegram'a deneme mesajı gider).</p>
+  {% endif %}
+  <form method="post" action="{{ url_for('durum_test') }}"><button class="ikincil">Bağlantıları test et</button></form>
+</section>
+
+<section class="seviye">
+  <h2>Son olaylar</h2>
+  <ul class="olaylar">
+    {% for zaman, tur, mesaj in olaylar %}
+      <li class="olay-{{ tur }}"><small>{{ zaman|zaman }}</small> {{ mesaj }}</li>
+    {% else %}
+      <li class="soluk">Kayıt yok.</li>
+    {% endfor %}
+  </ul>
+  <a class="dugme ikincil" href="{{ url_for('loglar') }}">Logları indir (şifreler gizlenir)</a>
+</section>
+{% endblock %}
