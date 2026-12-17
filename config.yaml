@@ -1,0 +1,12 @@
+# Mail Rapor Botu ayarları. Şifreler burada DEĞİL, veri/.env içinde.
+rapor_saatleri: ["08:00", "23:00"]   # her gün bu saatlerde rapor
+model: sonnet                         # Claude modeli (sonnet / haiku / opus)
+grup_boyutu: 15                       # Claude'a tek seferde giden mail sayısı
+govde_limit: 4000                     # normal mail gövdesi kaç karakterde kesilsin
+toplu_limit: 500                      # reklam/bülten gövdesi kaç karakterde kesilsin
+telegram_min_puan: 6                  # Telegram'da listelenecek en düşük kampanya puanı (0-10)
+port: 8765                            # arayüz adresi: http://127.0.0.1:8765
+limit_tekrar_dk: 30                   # Claude limiti dolarsa kaç dakikada bir yeniden denensin
+ag_tekrar_dk: 5                       # internet yoksa kaç dakikada bir yeniden denensin
+ilk_calisma_saat: 24                  # ilk raporda geriye kaç saat bakılsın
+log_gun: 7                            # loglar kaç gün saklansın
