@@ -52,8 +52,11 @@ def _ornek_calistir(klasor: str, model: str) -> None:
     kok = Path(__file__).resolve().parent.parent
     with tempfile.TemporaryDirectory() as t:
         depo = Depo(Path(t) / "ornek.db")
-        r = rapor_uret(Klasor(), ClaudeCodeBeyin(model, 15), depo, ilgi_oku(kok), "Örnek rapor",
-                       simdi, 24, None)
+        try:
+            r = rapor_uret(Klasor(), ClaudeCodeBeyin(model, 15), depo, ilgi_oku(kok), "Örnek rapor",
+                           simdi, 24, None)
+        finally:
+            depo.kapat()
         print(rapor_ozeti(r, 6))
         for m, a in r.kalemler:
             print(f"- [{a.seviye}] {m.konu} | kampanya={a.kampanya_mi} puan={a.karlilik_puani} | {a.ozet}")

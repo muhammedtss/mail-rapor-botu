@@ -45,6 +45,10 @@ class Depo:
         with self._kilit:
             self._db.executescript(_SEMA)
 
+    def kapat(self) -> None:
+        with self._kilit:
+            self._db.close()
+
     def gorulmus_mu(self, mail_id: str) -> bool:
         with self._kilit:
             return self._db.execute("SELECT 1 FROM gorulen WHERE mail_id=?", (mail_id,)).fetchone() is not None

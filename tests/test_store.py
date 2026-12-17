@@ -50,3 +50,12 @@ def test_olaylar(tmp_path):
     d.olay_kaydet("hata", "Gmail girişi reddedildi")
     (zaman, tur, mesaj), = d.son_olaylar()
     assert tur == "hata" and "Gmail" in mesaj
+
+
+def test_kapat_dosyayi_birakir(tmp_path):
+    yol = tmp_path / "bot.db"
+    d = Depo(yol)
+    d.olay_kaydet("bilgi", "x")
+    d.kapat()
+    yol.unlink()
+    assert not yol.exists()
