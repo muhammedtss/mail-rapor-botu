@@ -90,3 +90,13 @@ def test_chat_id_bul():
         {"message": {"chat": {"id": 22}, "text": "/start"}}]}))
     assert chat_id_bul("TOK", oturum=o) == "22"
     assert chat_id_bul("TOK", oturum=Oturum(Yanit(200, {"ok": True, "result": []}))) is None
+
+
+class BozukYanit(Yanit):
+    def json(self):
+        raise ValueError("json değil")
+
+
+def test_json_olmayan_yanit_bildirim_hatasi():  # inceleme #9
+    with pytest.raises(BildirimHatasi):
+        TelegramBildirici("TOK", "42", oturum=Oturum(BozukYanit(200, None))).gonder("x")

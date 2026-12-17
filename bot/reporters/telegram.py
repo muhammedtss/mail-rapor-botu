@@ -84,7 +84,11 @@ class TelegramBildirici:
                 "chat_id": self.chat_id, "text": metin[:SINIR], "disable_web_page_preview": True}, timeout=30)
         except requests.RequestException as e:
             raise BildirimHatasi(f"Telegram'a ulaşılamadı: {type(e).__name__}") from e
-        if y.status_code != 200 or not y.json().get("ok"):
+        try:
+            tamam = y.status_code == 200 and bool(y.json().get("ok"))
+        except ValueError:
+            tamam = False
+        if not tamam:
             raise BildirimHatasi(f"Telegram mesajı reddetti (HTTP {y.status_code})")
 
     def baglanti_testi(self) -> None:
