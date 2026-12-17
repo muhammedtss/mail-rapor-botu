@@ -119,19 +119,24 @@ def main(kok: Path = _KOK, sunucu: Callable = _waitress, zamanlayici_sinifi=None
         TelegramBildirici(sirlar.telegram_token, sirlar.telegram_chat_id),
         lambda: ilgi_oku(kok))
     durdur = threading.Event()
-    threading.Thread(target=zamanlayici.calistir, args=(durdur,), daemon=True, name="zamanlayici").start()
+    is_parcacigi = threading.Thread(target=zamanlayici.calistir, args=(durdur,), daemon=True, name="zamanlayici")
+    is_parcacigi.start()
 
     app = uygulama_olustur(depo, zamanlayici, ayarlar, sirlar, veri / "logs",
                            kontrol_fn=lambda: hepsini_test_et(testciler_olustur(ayarlar, sirlar)))
     log.info("Bot başladı: http://127.0.0.1:%d", ayarlar.port)
     try:
         sunucu(app, host="127.0.0.1", port=ayarlar.port)
-    except Exception:
-        log.exception("Arayüz sunucusu durdu")
-        return 1
-    finally:
-        durdur.set()
+    except Exception as e:
+        # Arayüz açılamasa da raporlar Telegram'a gitmeye devam etsin.
+        log.exception("Arayüz açılamadı")
+        depo.olay_kaydet("hata", f"Arayüz açılamadı (port {ayarlar.port}): {e}. Raporlar Telegram'a gitmeye "
+                                 f"devam ediyor; config.yaml'da port'u değiştirin.")
+        is_parcacigi.join()
         kilit_birak(kilit)
+        return 1
+    durdur.set()
+    kilit_birak(kilit)
     return 0
 
 

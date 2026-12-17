@@ -25,7 +25,7 @@ def test_sonraki_calisma_son_bitisten(tmp_path):
     uret(SahteKaynak(), SahteBeyin(), d)
     k = SahteKaynak()
     uret(k, SahteBeyin(), d, simdi=SIMDI + timedelta(hours=15))
-    assert k.since_listesi == [SIMDI]
+    assert k.since_listesi == [SIMDI - timedelta(minutes=15)]  # örtüşme payı
 
 
 def test_gorulmus_atlanir(tmp_path):
@@ -62,3 +62,26 @@ def test_basarisizlar_rapora_girer(tmp_path):
     m1, m2 = mail(1, tarih=SIMDI - timedelta(hours=1)), mail(2, tarih=SIMDI - timedelta(hours=1))
     r = uret(SahteKaynak([m1, m2]), SahteBeyin(basarisiz_idler=[m2.id]), Depo(tmp_path / "d.db"))
     assert [m.id for m, _ in r.kalemler] == [m1.id] and r.basarisiz == [m2]
+
+
+def test_ortusme_payi(tmp_path):  # inceleme #6
+    d = Depo(tmp_path / "d.db")
+    uret(SahteKaynak(), SahteBeyin(), d)
+    k = SahteKaynak()
+    r = uret(k, SahteBeyin(), d, simdi=SIMDI + timedelta(hours=15))
+    assert k.since_listesi == [SIMDI - timedelta(minutes=15)]
+    assert r.baslangic == SIMDI
+
+
+def test_limit_sonrasi_yalnizca_kalanlar_analiz_edilir(tmp_path):  # inceleme #5
+    from bot.models import Analiz
+    d = Depo(tmp_path / "d.db")
+    ms = [mail(i, tarih=SIMDI - timedelta(hours=1)) for i in range(3)]
+    hata = ClaudeLimitHatasi("limit")
+    hata.analizler = [Analiz(ms[0].id, "acil", False, None, None, None, "ilk", None)]
+    with pytest.raises(ClaudeLimitHatasi):
+        uret(SahteKaynak(ms), SahteBeyin([hata]), d)
+    b = SahteBeyin()
+    r = uret(SahteKaynak(ms), b, d, simdi=SIMDI + timedelta(minutes=30))
+    assert [m.id for m in b.cagrilar[0][0]] == [ms[1].id, ms[2].id]
+    assert {m.id: a.ozet for m, a in r.kalemler}[ms[0].id] == "ilk" and len(r.kalemler) == 3

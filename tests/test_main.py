@@ -74,3 +74,22 @@ def test_log_maskeli(kok):
     giris.loglari_kapat()
     icerik = (kok / "veri" / "logs" / "bot.log").read_text(encoding="utf-8")
     assert "gizli" not in icerik and "123:TOK" not in icerik and "***" in icerik
+
+
+class KayitZ(SahteZ):
+    calisanlar = []
+
+    def calistir(self, durdur):
+        KayitZ.calisanlar.append(self)
+
+
+def test_port_doluysa_zamanlayici_calismaya_devam(kok):  # inceleme #15
+    def dolu(app, host, port):
+        raise OSError("port kullanımda")
+    KayitZ.calisanlar.clear()
+    assert giris.main(kok, sunucu=dolu, zamanlayici_sinifi=KayitZ) == 1
+    assert len(KayitZ.calisanlar) == 1
+    from bot.store import Depo
+    d = Depo(kok / "veri" / "bot.db")
+    assert any("8790" in m for _, _, m in d.son_olaylar())
+    d.kapat()

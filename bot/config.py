@@ -4,6 +4,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import re
+
 import yaml
 from dotenv import dotenv_values
 
@@ -54,8 +56,15 @@ def ilgi_oku(kok: Path) -> str:
 
 def yukle(kok: Path) -> tuple[Ayarlar, Sirlar, str]:
     ham = yaml.safe_load((kok / "config.yaml").read_text(encoding="utf-8")) or {}
+    ozel = kok / "veri" / "config.yaml"  # arkadaşın kendi ayarları; güncellemede ezilmez
+    if ozel.exists():
+        ham.update(yaml.safe_load(ozel.read_text(encoding="utf-8")) or {})
     bilinen = Ayarlar.__dataclass_fields__.keys()
     ayarlar = Ayarlar(**{k: v for k, v in ham.items() if k in bilinen})
+    for saat in ayarlar.rapor_saatleri:
+        m = re.fullmatch(r"(\d{1,2}):(\d{2})", str(saat))
+        if not m or int(m.group(1)) > 23 or int(m.group(2)) > 59:
+            raise EksikAyar(f"config.yaml içinde geçersiz rapor saati: {saat!r} (örnek: \"08:00\")")
 
     env = dotenv_values(kok / "veri" / ".env")
     degerler = {}

@@ -14,15 +14,25 @@ function Write-Tamam($metin) { Write-Host "  [OK] $metin" -ForegroundColor Green
 function Write-Uyari($metin) { Write-Host "  [!] $metin" -ForegroundColor Yellow }
 function Write-Hata($metin) { Write-Host "  [X] $metin" -ForegroundColor Red }
 
+function Get-Ayar($desen) {
+    # Önce arkadaşın kendi ayarı (veri\config.yaml), sonra varsayılan config.yaml.
+    foreach ($dosya in @((Join-Path $Kok 'veri\config.yaml'), (Join-Path $Kok 'config.yaml'))) {
+        if (-not (Test-Path $dosya)) { continue }
+        $satir = Select-String -Path $dosya -Pattern $desen -Encoding UTF8 | Select-Object -First 1
+        if ($satir) { return $satir.Matches[0].Groups[1].Value }
+    }
+    return $null
+}
+
 function Get-Port {
-    $satir = Select-String -Path (Join-Path $Kok 'config.yaml') -Pattern '^port:\s*(\d+)' | Select-Object -First 1
-    if ($satir) { return [int]$satir.Matches[0].Groups[1].Value }
+    $deger = Get-Ayar '^port:\s*(\d+)'
+    if ($deger) { return [int]$deger }
     return 8790
 }
 
 function Get-RaporSaatleri {
-    $satir = Select-String -Path (Join-Path $Kok 'config.yaml') -Pattern '^rapor_saatleri:\s*\[(.*)\]' | Select-Object -First 1
-    if ($satir) { return ($satir.Matches[0].Groups[1].Value -replace '"', '') }
+    $deger = Get-Ayar '^rapor_saatleri:\s*\[(.*)\]'
+    if ($deger) { return ($deger -replace '"', '') }
     return '08:00, 23:00'
 }
 

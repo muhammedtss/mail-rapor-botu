@@ -7,7 +7,11 @@ from bot.models import Analiz, Mail
 
 
 class ClaudeLimitHatasi(Exception):
-    """Claude kullanım limiti dolu; daha sonra yeniden denenmeli."""
+    """Claude kullanım limiti dolu; daha sonra yeniden denenmeli.
+
+    `analizler`: limit dolmadan önce tamamlanan analizler (tekrar harcanmasın diye saklanır).
+    """
+    analizler: list = []
 
 
 class ClaudeHatasi(Exception):

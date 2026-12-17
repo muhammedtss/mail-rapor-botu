@@ -30,8 +30,9 @@ function Save-Env($degerler) {
 }
 
 function Test-Baglanti($ne) {
-    & $VenvPython -m bot.kontrol $ne
-    return ($LASTEXITCODE -eq 0)
+    # Çıktı ekrana gitsin, fonksiyonun dönüş değerine karışmasın (yoksa dizi döner ve hep "doğru" sayılır).
+    & $VenvPython -m bot.kontrol $ne | Out-Host
+    return [bool]($LASTEXITCODE -eq 0)
 }
 
 Write-Host 'Mail Rapor Botu kurulumu' -ForegroundColor Cyan
@@ -82,6 +83,13 @@ Write-Tamam 'Paketler kuruldu'
 New-Item -ItemType Directory -Force (Join-Path $Kok 'veri') | Out-Null
 $ilgi = Join-Path $Kok 'veri\ilgi_alanlari.md'
 if (-not (Test-Path $ilgi)) { Copy-Item (Join-Path $Kok 'ilgi_alanlari.ornek.md') $ilgi }
+$ozelAyar = Join-Path $Kok 'veri\config.yaml'
+if (-not (Test-Path $ozelAyar)) {
+    $ornek = "# Kendi ayarların. Burada yazdığın her satır varsayılan config.yaml'daki değeri ezer`n" +
+             "# ve güncellemede silinmez. Değiştirmek istediğin satırın başındaki # işaretini kaldır.`n" +
+             "# rapor_saatleri: [`"08:00`", `"23:00`"]`n# telegram_min_puan: 6`n# model: sonnet`n# port: 8790`n"
+    [IO.File]::WriteAllText($ozelAyar, $ornek, (New-Object Text.UTF8Encoding $false))
+}
 
 $ayar = [ordered]@{ GMAIL_ADRES = ''; GMAIL_UYGULAMA_SIFRESI = ''; TELEGRAM_TOKEN = '-'; TELEGRAM_CHAT_ID = '-' }
 $envDosya = Join-Path $Kok 'veri\.env'

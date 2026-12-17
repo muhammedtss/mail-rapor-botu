@@ -49,7 +49,7 @@ class ClaudeCodeBeyin:
         self.claude_yolu_fn = claude_yolu_fn
 
     def _komut(self, exe: str) -> list[str]:
-        return [exe, "-p", "--tools", "", "--strict-mcp-config", "--no-session-persistence",
+        return [exe, "-p", "--tools", "", "--setting-sources", "", "--strict-mcp-config", "--no-session-persistence",
                 "--output-format", "json", "--json-schema", json.dumps(ANALIZ_SEMASI),
                 "--model", self.model]
 
@@ -103,7 +103,11 @@ class ClaudeCodeBeyin:
         basarisiz: list[Mail] = []
         for i in range(0, len(mailler), self.grup_boyutu):
             grup = mailler[i:i + self.grup_boyutu]
-            a, b = self._grup(exe, grup, ilgi)
+            try:
+                a, b = self._grup(exe, grup, ilgi)
+            except ClaudeLimitHatasi as e:
+                e.analizler = analizler
+                raise
             analizler += a
             basarisiz += b
         return analizler, basarisiz
@@ -125,10 +129,8 @@ class ClaudeCodeBeyin:
                 continue
             kampanya = bool(k.get("kampanya_mi"))
             puan = k.get("karlilik_puani") if kampanya else None
-            if isinstance(puan, int):
-                puan = max(0, min(10, puan))
-            else:
-                puan = None
+            if kampanya:
+                puan = max(0, min(10, puan)) if isinstance(puan, int) and not isinstance(puan, bool) else 0
             bulunan[mail_id] = Analiz(
                 mail_id=mail_id, seviye=k["seviye"], kampanya_mi=kampanya, karlilik_puani=puan,
                 karlilik_nedeni=k.get("karlilik_nedeni") if kampanya else None,

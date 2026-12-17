@@ -38,6 +38,10 @@ class SahteImap:
     def logout(self):
         return "BYE", []
 
+    def list(self, *a):  # salt okunur; Tüm Postalar yok → INBOX
+        self.cagrilar.append(("list",))
+        return "OK", [b'(\\HasNoChildren) "/" "INBOX"']
+
     def __getattr__(self, ad):  # store/copy/expunge vb. yasak
         def yasak(*a, **k):
             self.cagrilar.append(("YASAK", ad))
@@ -85,3 +89,45 @@ def test_imap_ag_hatasi():
         raise OSError("ağ yok")
     with pytest.raises(MailAgHatasi):
         GmailImap("a", "b", 4000, 500, imap_fabrika=patla).yeni_mailler(SINCE)
+
+
+class TumPostaImap(SahteImap):
+    def __init__(self, mailler, liste):
+        super().__init__(mailler)
+        self.liste = liste
+
+    def list(self, *a):
+        self.cagrilar.append(("list",))
+        return "OK", self.liste
+
+
+def test_tum_postalar_okunur():  # inceleme #3
+    s = TumPostaImap({5: ("17-Dec-2026 07:00:00 +0300", eml.duz())},
+                     [b'(\\HasNoChildren) "/" "INBOX"', b'(\\All \\HasNoChildren) "/" "[Gmail]/T&APw-m Postalar"'])
+    kaynak(s).yeni_mailler(SINCE)
+    assert ("select", '"[Gmail]/T&APw-m Postalar"', True) in s.cagrilar
+    search = [c for c in s.cagrilar if c[:2] == ("uid", "SEARCH")][0]
+    metin = " ".join(str(x) for x in search)
+    assert "X-GM-RAW" in metin and "-in:sent" in metin and "-in:drafts" in metin
+
+
+def test_tum_postalar_yoksa_inbox():
+    s = TumPostaImap({}, [b'(\\HasNoChildren) "/" "INBOX"'])
+    kaynak(s).yeni_mailler(SINCE)
+    assert ("select", "INBOX", True) in s.cagrilar
+
+
+def test_bozuk_mail_digerlerini_durdurmaz(monkeypatch):  # inceleme #4
+    import bot.fetchers.gmail_imap as g
+    gercek = g.ayristir
+
+    def bazen_patla(ham, uid, *a, **k):
+        if uid == 5:
+            raise ValueError("bozuk başlık")
+        return gercek(ham, uid, *a, **k)
+    monkeypatch.setattr(g, "ayristir", bazen_patla)
+    s = SahteImap({5: ("17-Dec-2026 07:00:00 +0300", eml.duz(mid="<b@x>")),
+                   6: ("17-Dec-2026 07:00:00 +0300", eml.duz(mid="<i@x>"))})
+    mailler = kaynak(s).yeni_mailler(SINCE)
+    assert [m.uid for m in mailler] == [5, 6]
+    assert mailler[0].konu == "(okunamayan mail)" and mailler[1].id == "<i@x>"

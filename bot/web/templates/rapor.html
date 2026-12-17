@@ -30,8 +30,8 @@
     {% if kampanyalar %}
       <div class="kartlar">
       {% for m, a in kampanyalar %}
-        <article class="kart {% if a.karlilik_puani >= min_puan %}vurgulu{% else %}soluk-kart{% endif %}">
-          <div class="puan">{{ a.karlilik_puani }}<small>/10</small></div>
+        <article class="kart {% if (a.karlilik_puani or 0) >= min_puan %}vurgulu{% else %}soluk-kart{% endif %}">
+          <div class="puan">{{ a.karlilik_puani or 0 }}<small>/10</small></div>
           <div class="gonderen">{{ m.gonderen }}</div>
           <h3>{{ m.konu }}</h3>
           <p>{{ a.ozet }}</p>

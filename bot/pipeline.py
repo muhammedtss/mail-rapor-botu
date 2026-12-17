@@ -5,18 +5,22 @@ import argparse
 import logging
 from datetime import datetime, timedelta
 
-from bot.brain import Beyin
+from bot.brain import Beyin, ClaudeLimitHatasi
 from bot.fetchers import MailKaynagi
 from bot.models import Rapor
 from bot.store import Depo
 
 log = logging.getLogger(__name__)
+# Saat farkı ve Gmail'in arama gecikmesi yüzünden sınırdaki mailler kaybolmasın;
+# örtüşen mailleri 'gorulen' tablosu eler.
+ORTUSME = timedelta(minutes=15)
 
 
 def rapor_uret(kaynak: MailKaynagi, beyin: Beyin, depo: Depo, ilgi: str, baslik: str,
                simdi: datetime, ilk_calisma_saat: int, slot: datetime | None) -> Rapor:
-    since = depo.son_bitis() or simdi - timedelta(hours=ilk_calisma_saat)
-    gelenler = kaynak.yeni_mailler(since)
+    son_bitis = depo.son_bitis()
+    since = son_bitis or simdi - timedelta(hours=ilk_calisma_saat)
+    gelenler = kaynak.yeni_mailler(since - ORTUSME if son_bitis else since)
     yeni, gorulen = [], set()
     for m in gelenler:
         if m.id in gorulen or depo.gorulmus_mu(m.id):
@@ -24,8 +28,14 @@ def rapor_uret(kaynak: MailKaynagi, beyin: Beyin, depo: Depo, ilgi: str, baslik:
         gorulen.add(m.id)
         yeni.append(m)
     log.info("%d yeni mail (%d gelen)", len(yeni), len(gelenler))
-    analizler, basarisiz = beyin.analiz_et(yeni, ilgi) if yeni else ([], [])
-    analiz_haritasi = {a.mail_id: a for a in analizler}
+    onceki = depo.onbellekten_al([m.id for m in yeni])
+    kalan = [m for m in yeni if m.id not in onceki]
+    try:
+        analizler, basarisiz = beyin.analiz_et(kalan, ilgi) if kalan else ([], [])
+    except ClaudeLimitHatasi as e:
+        depo.onbellege_yaz(list(e.analizler))
+        raise
+    analiz_haritasi = {**onceki, **{a.mail_id: a for a in analizler}}
     kalemler = [(m, analiz_haritasi[m.id]) for m in yeni if m.id in analiz_haritasi]
     rapor = Rapor(None, baslik, since, simdi, datetime.now().astimezone(), kalemler, basarisiz, None)
     depo.rapor_kaydet(rapor, slot)

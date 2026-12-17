@@ -92,11 +92,13 @@ Bot kampanyaların ne kadar "kârlı" olduğunu senin ilgi listene bakarak puanl
 
 ## Ayarları değiştir
 
-Klasördeki **`config.yaml`** dosyasını Not Defteri ile açabilirsin:
+Klasördeki **`veri\config.yaml`** dosyasını Not Defteri ile aç. Değiştirmek istediğin satırın başındaki `#` işaretini kaldır ve değeri düzelt:
 
 - `rapor_saatleri`: Rapor saatleri (ör. `["08:00", "23:00"]`)
 - `telegram_min_puan`: Telegram'da listelenecek en düşük kampanya puanı
 - `model`: Claude modeli. `sonnet` dengeli bir seçim; Claude limitin sık doluyorsa `haiku` yapabilirsin.
+
+> Ana klasördeki `config.yaml`'ı değiştirme. Orası varsayılan ayarlar içindir ve güncellemede yenilenir. Senin `veri\config.yaml`'ın ise güncellemede silinmez.
 
 Değişiklikten sonra bilgisayarı yeniden başlat ya da `guncelle.bat`'ı çalıştır. Bu ikisi botu yeniden başlatır.
 

@@ -134,3 +134,10 @@ def test_son_tarih_turkce(ortam):
     m = mail(1)
     depo.rapor_kaydet(Rapor(None, "x", T, T, T, [(m, analiz(m, "reklam", True, 9, son_tarih="2026-12-19"))], [], None), None)
     assert "Son gün: 19 Aralık" in get(c, "/").get_data(as_text=True)
+
+
+def test_puansiz_kampanya_sayfayi_bozmaz(ortam):  # inceleme #2
+    c, depo, *_ = ortam
+    m = mail(1)
+    depo.rapor_kaydet(Rapor(None, "x", T, T, T, [(m, analiz(m, "reklam", True, None))], [], None), None)
+    assert get(c, "/").status_code == 200

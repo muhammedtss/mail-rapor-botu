@@ -47,3 +47,17 @@ def test_rapor_kampanyalar_sirali():
     r = Rapor(None, "Sabah raporu", t, t, t, kalemler, [], None)
     assert [a.karlilik_puani for _, a in r.kampanyalar(6)] == [9, 6]
     assert r.sayilar()["reklam"] == 3 and r.sayilar()["acil"] == 0
+
+
+def test_veri_config_ustune_yazar(tmp_path):  # inceleme #7
+    kok = kur(tmp_path)
+    (kok / "veri" / "config.yaml").write_text('rapor_saatleri: ["09:30"]\n', encoding="utf-8")
+    ayarlar, _, _ = yukle(kok)
+    assert ayarlar.rapor_saatleri == ["09:30"] and ayarlar.port == 8790
+
+
+def test_gecersiz_saat_hatasi(tmp_path):  # inceleme #17 ile aynı yerde, ucuz
+    kok = kur(tmp_path)
+    (kok / "veri" / "config.yaml").write_text('rapor_saatleri: ["8"]\n', encoding="utf-8")
+    with pytest.raises(EksikAyar):
+        yukle(kok)

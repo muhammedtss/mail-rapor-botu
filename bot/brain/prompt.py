@@ -1,7 +1,16 @@
 """Claude'a giden istem ve beklenen JSON şeması."""
 from __future__ import annotations
 
+import re
+
 from bot.models import SEVIYELER, Mail
+
+_ETIKET = re.compile(r"<\s*/?\s*mail\b[^>]*>", re.IGNORECASE)
+
+
+def _temizle(metin: str) -> str:
+    """Mail içeriğinin <mail> sınırlarını taklit etmesini engeller."""
+    return _ETIKET.sub("[mail]", metin)
 
 _NULLABLE = ["string", "null"]
 
@@ -64,9 +73,9 @@ def istem_olustur(mailler: list[Mail], ilgi: str) -> tuple[str, dict[str, str]]:
     for i, m in enumerate(mailler, 1):
         kid = f"m{i}"
         eslesme[kid] = m.id
-        ekler = ", ".join(m.ekler) if m.ekler else "yok"
-        govde = m.govde.replace("</mail>", "</ mail>")
+        ekler = _temizle(", ".join(m.ekler)) if m.ekler else "yok"
         parcalar.append(
-            f'<mail id="{kid}">\nGönderen: {m.gonderen}\nKonu: {m.konu}\nTarih: {m.tarih:%Y-%m-%d %H:%M}\n'
-            f"Toplu mail: {'evet' if m.toplu else 'hayır'}\nEkler: {ekler}\n\n{govde}\n</mail>")
+            f'<mail id="{kid}">\nGönderen: {_temizle(m.gonderen)}\nKonu: {_temizle(m.konu)}\n'
+            f"Tarih: {m.tarih:%Y-%m-%d %H:%M}\nToplu mail: {'evet' if m.toplu else 'hayır'}\nEkler: {ekler}\n\n"
+            f"{_temizle(m.govde)}\n</mail>")
     return "\n\n".join(parcalar), eslesme

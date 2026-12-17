@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS raporlar (
 CREATE TABLE IF NOT EXISTS kalemler (rapor_id INTEGER, sira INTEGER, mail TEXT, analiz TEXT);
 CREATE TABLE IF NOT EXISTS basarisizlar (rapor_id INTEGER, sira INTEGER, mail TEXT);
 CREATE TABLE IF NOT EXISTS gorulen (mail_id TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS onbellek (mail_id TEXT PRIMARY KEY, analiz TEXT);
 CREATE TABLE IF NOT EXISTS olaylar (id INTEGER PRIMARY KEY AUTOINCREMENT, zaman TEXT, tur TEXT, mesaj TEXT);
 """
 
@@ -64,6 +65,7 @@ class Depo:
                 self._db.execute("INSERT INTO kalemler VALUES (?,?,?,?)",
                                  (rid, i, _mail_json(m), json.dumps(asdict(a), ensure_ascii=False)))
                 self._db.execute("INSERT OR IGNORE INTO gorulen VALUES (?)", (m.id,))
+                self._db.execute("DELETE FROM onbellek WHERE mail_id=?", (m.id,))
             for i, m in enumerate(rapor.basarisiz):
                 self._db.execute("INSERT INTO basarisizlar VALUES (?,?,?)", (rid, i, _mail_json(m)))
         rapor.id = rid
@@ -104,6 +106,21 @@ class Depo:
         with self._kilit:
             slotlar = [r[0] for r in self._db.execute("SELECT slot FROM raporlar WHERE slot IS NOT NULL")]
         return max((_t(s) for s in slotlar), default=None)
+
+    def onbellege_yaz(self, analizler: list[Analiz]) -> None:
+        with self._kilit, self._db:
+            for a in analizler:
+                self._db.execute("INSERT OR REPLACE INTO onbellek VALUES (?,?)",
+                                 (a.mail_id, json.dumps(asdict(a), ensure_ascii=False)))
+
+    def onbellekten_al(self, mail_idler: list[str]) -> dict[str, Analiz]:
+        with self._kilit:
+            sonuc = {}
+            for mid in mail_idler:
+                satir = self._db.execute("SELECT analiz FROM onbellek WHERE mail_id=?", (mid,)).fetchone()
+                if satir:
+                    sonuc[mid] = Analiz(**json.loads(satir[0]))
+            return sonuc
 
     def olay_kaydet(self, tur: str, mesaj: str) -> None:
         with self._kilit, self._db:
