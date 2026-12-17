@@ -59,13 +59,19 @@ Uygulama şifresi alabilmek için gerekli. Zaten açıksa bu adımı geç.
 
 ## 6. Botu indir
 
-Projeyi sana verilen yere göre indir. Klasörün yeri önemli değil, ör. `C:\Users\<adın>\MailRaporBotu`.
+Bot özel bir GitHub deposunda: <https://github.com/muhammedtss/mail-rapor-botu>. İndirebilmek için kendi GitHub hesabının bu depoya **okuma erişimi** olması gerekir. Bunu botun bakımını yapan kişiden iste; o seni depoya ekleyecek, davet e-postasını kabul et.
 
-- **Git ile** (önerilir, sonradan güncelleme kolay olur):
-  ```powershell
-  git clone <depo-adresi> $env:USERPROFILE\MailRaporBotu
-  ```
-- **Zip olarak aldıysan:** Bir klasöre çıkar. Bu durumda `guncelle.bat` çalışmaz; güncelleme için yeni zip gerekir.
+1. Git kurulu değilse PowerShell'de şunu çalıştır, sonra PowerShell'i kapatıp yeniden aç:
+   ```powershell
+   winget install -e --id Git.Git
+   ```
+2. Projeyi indir:
+   ```powershell
+   git clone https://github.com/muhammedtss/mail-rapor-botu.git $env:USERPROFILE\MailRaporBotu
+   ```
+3. İlk seferde bir tarayıcı penceresi açılıp GitHub girişi ister. **Kendi** GitHub hesabınla giriş yap. Bu giriş hatırlanır, `guncelle.bat` da onu kullanır.
+
+Proje `C:\Users\<adın>\MailRaporBotu` klasörüne iner. Sonraki adımlar bu klasörde.
 
 ## 7. Kurulumu çalıştır
 
